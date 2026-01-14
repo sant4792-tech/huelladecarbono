@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FP Araba - Huella de Carbono</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="flex h-screen overflow-hidden">
+
+    <aside class="w-64 bg-gray-900 border-r border-gray-800 flex flex-col hidden md:flex">
+        <div class="p-6 flex items-center gap-3 border-b border-gray-800">
+            <div class="bg-blue-600 p-2 rounded-lg">
+                <i data-lucide="leaf" class="text-white w-6 h-6"></i>
+            </div>
+            <h1 class="font-bold text-xl tracking-tight text-white">FP Araba <span class="text-blue-500">Eco</span></h1>
+        </div>
+        
+        <nav class="flex-1 p-4 space-y-2">
+            <button id="nav-dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg bg-blue-600/10 text-blue-400 border border-blue-600/20 transition-all">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                <span class="font-medium">Dashboard General</span>
+            </button>
+            <button id="nav-centros" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white transition-all">
+                <i data-lucide="building-2" class="w-5 h-5"></i>
+                <span class="font-medium">Centros FP</span>
+            </button>
+            <button id="nav-medidas" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white transition-all">
+                <i data-lucide="list-checks" class="w-5 h-5"></i>
+                <span class="font-medium">Catálogo Medidas</span>
+            </button>
+        </nav>
+
+        <div class="p-4 border-t border-gray-800">
+            <div class="bg-gray-800 rounded-lg p-4">
+                <p class="text-xs text-gray-400 mb-2">Objetivo 2030</p>
+                <div class="w-full bg-gray-700 rounded-full h-2 mb-2">
+                    <div class="bg-emerald-500 h-2 rounded-full" style="width: 35%"></div>
+                </div>
+                <div class="flex justify-between text-xs">
+                    <span class="text-white font-bold">35%</span>
+                    <span class="text-gray-500">Reducción CO2</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto relative">
+        <header class="bg-gray-900/50 backdrop-blur-md sticky top-0 z-30 border-b border-gray-800 px-8 py-4 flex justify-between items-center">
+            <div>
+                <h2 id="page-title" class="text-2xl font-bold text-white">Huella de Carbono FP Araba</h2>
+                <p class="text-gray-400 text-sm">Monitorización en tiempo real de emisiones y eficiencia energética.</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="hidden md:flex items-center gap-2 bg-gray-800 px-3 py-2 rounded-lg border border-gray-700">
+                    <i data-lucide="calendar" class="w-4 h-4 text-gray-400"></i>
+                    <span class="text-sm text-gray-300">Curso 2024-2025</span>
+                </div>
+                <div class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center border border-gray-600">
+                    <i data-lucide="user" class="w-5 h-5 text-gray-300"></i>
+                </div>
+            </div>
+        </header>
+
+        <div class="p-8 pb-24">
+            
+            <div id="view-dashboard" class="space-y-8 animate-fade-in max-w-7xl mx-auto">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-lg">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <p class="text-gray-400 text-sm font-medium">Centros Monitorizados</p>
+                                <h3 class="text-3xl font-bold text-white mt-1" id="kpi-centros">0</h3>
+                            </div>
+                            <div class="p-2 bg-blue-500/20 rounded-lg text-blue-400"><i data-lucide="building"></i></div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-lg">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <p class="text-gray-400 text-sm font-medium">Alumnos Totales</p>
+                                <h3 class="text-3xl font-bold text-white mt-1" id="kpi-alumnos">0</h3>
+                            </div>
+                            <div class="p-2 bg-purple-500/20 rounded-lg text-purple-400"><i data-lucide="users"></i></div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-lg">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <p class="text-gray-400 text-sm font-medium">Consumo Anual (MWh)</p>
+                                <h3 class="text-3xl font-bold text-white mt-1" id="kpi-consumo">0</h3>
+                            </div>
+                            <div class="p-2 bg-yellow-500/20 rounded-lg text-yellow-400"><i data-lucide="zap"></i></div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-lg relative overflow-hidden">
+                        <div class="absolute right-0 top-0 h-full w-1 bg-red-500"></div>
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <p class="text-gray-400 text-sm font-medium">Huella Carbono (tCO2)</p>
+                                <h3 class="text-3xl font-bold text-white mt-1" id="kpi-huella">0</h3>
+                            </div>
+                            <div class="p-2 bg-red-500/20 rounded-lg text-red-400"><i data-lucide="cloud-rain"></i></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="bg-gray-800 p-0 rounded-xl border border-gray-700 shadow-lg overflow-hidden flex flex-col h-full">
+                        <div class="p-6 border-b border-gray-700 bg-gray-800">
+                            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                                <i data-lucide="trophy" class="text-yellow-500 w-5 h-5"></i> Ranking Eficiencia
+                            </h3>
+                        </div>
+                        <div class="overflow-x-auto flex-1">
+                            <table class="w-full text-sm text-left text-gray-400">
+                                <thead class="text-xs text-gray-500 uppercase bg-gray-900/50">
+                                    <tr>
+                                        <th class="px-4 py-3">Centro</th>
+                                        <th class="px-4 py-3 text-right">tCO2</th>
+                                        <th class="px-4 py-3 text-center">Cert.</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-body" class="divide-y divide-gray-700">
+                                    </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-2 bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-lg flex flex-col">
+                        <h3 class="text-lg font-bold text-white mb-6 flex items-center gap-2">
+                            <i data-lucide="bar-chart-3" class="text-blue-500 w-5 h-5"></i> Emisiones por Centro
+                        </h3>
+                        <div class="h-80 w-full relative flex-1">
+                            <canvas id="emissionsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-centros" class="space-y-6 hidden animate-fade-in max-w-7xl mx-auto">
+                <div class="flex flex-col md:flex-row gap-4 justify-between items-center bg-gray-800 p-4 rounded-xl border border-gray-700">
+                    <div class="relative w-full md:w-96">
+                        <i data-lucide="search" class="absolute left-3 top-2.5 text-gray-500 w-5 h-5"></i>
+                        <input type="text" id="search-input" placeholder="Buscar centro educativo..." class="w-full bg-gray-900 border border-gray-700 text-white rounded-lg pl-10 pr-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition">
+                    </div>
+                    <button onclick="openAddModal()" class="w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition flex items-center justify-center gap-2 shadow-lg shadow-blue-900/20">
+                        <i data-lucide="plus-circle" class="w-5 h-5"></i> Añadir Centro
+                    </button>
+                </div>
+                <div id="centros-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    </div>
+            </div>
+
+            <div id="view-medidas" class="space-y-6 hidden animate-fade-in max-w-7xl mx-auto">
+                <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-bold text-white">Filtros por Categoría</h3>
+                        <button onclick="resetFilters()" class="text-sm text-blue-400 hover:text-blue-300">Restablecer</button>
+                    </div>
+                    <div class="flex flex-wrap gap-4">
+                        <label class="flex items-center gap-2 cursor-pointer bg-gray-900 px-3 py-1.5 rounded-lg border border-gray-700 hover:border-gray-600 transition">
+                            <input type="checkbox" value="Renovables" checked class="filter-checkbox form-checkbox rounded text-blue-600 bg-gray-800 border-gray-600 focus:ring-blue-500">
+                            <span class="text-gray-300 text-sm">Renovables</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer bg-gray-900 px-3 py-1.5 rounded-lg border border-gray-700 hover:border-gray-600 transition">
+                            <input type="checkbox" value="Eficiencia" checked class="filter-checkbox form-checkbox rounded text-blue-600 bg-gray-800 border-gray-600 focus:ring-blue-500">
+                            <span class="text-gray-300 text-sm">Eficiencia LED</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer bg-gray-900 px-3 py-1.5 rounded-lg border border-gray-700 hover:border-gray-600 transition">
+                            <input type="checkbox" value="Climatización" checked class="filter-checkbox form-checkbox rounded text-blue-600 bg-gray-800 border-gray-600 focus:ring-blue-500">
+                            <span class="text-gray-300 text-sm">Climatización</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer bg-gray-900 px-3 py-1.5 rounded-lg border border-gray-700 hover:border-gray-600 transition">
+                            <input type="checkbox" value="Movilidad" checked class="filter-checkbox form-checkbox rounded text-blue-600 bg-gray-800 border-gray-600 focus:ring-blue-500">
+                            <span class="text-gray-300 text-sm">Movilidad</span>
+                        </label>
+                    </div>
+                </div>
+                <div id="medidas-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="add-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm transition-opacity" onclick="closeAddModal()"></div>
+        <div class="relative w-full max-w-md bg-gray-800 rounded-xl shadow-2xl border border-gray-700 p-6 animate-fade-in">
+            <h3 class="text-xl font-bold text-white mb-4 text-center">Alta Nuevo Centro</h3>
+            <form id="add-center-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Nombre del Centro</label>
+                    <input type="text" id="new-nombre" required class="w-full bg-gray-900 border border-gray-700 text-white rounded p-2 focus:border-blue-500 outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Municipio</label>
+                    <input type="text" id="new-municipio" required class="w-full bg-gray-900 border border-gray-700 text-white rounded p-2 focus:border-blue-500 outline-none transition">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1">Nº Alumnos</label>
+                        <input type="number" id="new-alumnos" required class="w-full bg-gray-900 border border-gray-700 text-white rounded p-2 focus:border-blue-500 outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1">Consumo (kWh)</label>
+                        <input type="number" id="new-consumo" required class="w-full bg-gray-900 border border-gray-700 text-white rounded p-2 focus:border-blue-500 outline-none transition">
+                    </div>
+                </div>
+                <div class="flex gap-3 mt-6">
+                    <button type="button" onclick="closeAddModal()" class="flex-1 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded transition">Cancelar</button>
+                    <button type="submit" class="flex-1 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded transition">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="audit-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeAuditModal()"></div>
+        <div class="relative w-full max-w-2xl bg-gray-800 rounded-xl shadow-2xl border border-gray-700 overflow-hidden animate-fade-in flex flex-col max-h-[90vh]">
+            
+            <div class="p-6 bg-gray-900 border-b border-gray-800 flex justify-between items-start">
+                <div>
+                    <h2 id="modal-title" class="text-2xl font-bold text-white">Centro</h2>
+                    <p id="modal-location" class="text-gray-400 flex items-center gap-1 mt-1"><i data-lucide="map-pin" class="w-4 h-4"></i> Vitoria</p>
+                </div>
+                <div class="flex flex-col items-end gap-2">
+                    <button onclick="closeAuditModal()" class="text-gray-500 hover:text-white"><i data-lucide="x" class="w-6 h-6"></i></button>
+                    <span id="modal-cert" class="px-3 py-1 bg-gray-700 rounded text-xs font-bold text-white border border-gray-600">Clase C</span>
+                </div>
+            </div>
+
+            <div class="p-6 overflow-y-auto">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="space-y-6">
+                        <div class="bg-gray-900/50 p-4 rounded-xl border border-gray-700/50">
+                            <p class="text-sm text-gray-500 mb-1">Emisiones Totales</p>
+                            <p class="text-3xl font-bold text-white"><span id="modal-emisiones">0</span> <span class="text-lg font-normal text-gray-400">tCO2/año</span></p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-white mb-2 flex items-center gap-2"><i data-lucide="alert-triangle" class="text-yellow-500 w-4 h-4"></i> Ineficiencia Detectada</h4>
+                            <p id="modal-ineficiencia" class="text-gray-400 text-sm bg-gray-900/50 p-3 rounded border border-gray-700/50">...</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-white mb-2 flex items-center gap-2"><i data-lucide="check-circle-2" class="text-emerald-500 w-4 h-4"></i> Recomendación Prioritaria</h4>
+                            <p id="modal-recomendacion" class="text-gray-400 text-sm bg-gray-900/50 p-3 rounded border border-gray-700/50">...</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col items-center justify-center bg-gray-900/30 rounded-xl p-4 border border-gray-700/30">
+                        <h4 class="text-sm font-bold text-gray-300 mb-4">Desglose Energético</h4>
+                        <div class="relative w-64 h-64" id="chart-container">
+                            <canvas id="auditChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-4 bg-gray-900 border-t border-gray-800 text-center">
+                <button class="text-blue-400 text-sm hover:underline">Descargar Informe PDF Completo</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
